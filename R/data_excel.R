@@ -38,14 +38,15 @@ save_data_to_excel<- function(combined_data, excel_data_trial_path) {
   wb <- openxlsx2::wb_load(new_file)
 
   # Supprimer l'ancienne feuille "data" si elle existe
-  if ("data" %in% wb$sheet_names) {
-    wb$remove_worksheet("data")
+  data_sheet <- sheet_name("data")
+  if (data_sheet %in% wb$sheet_names) {
+    wb$remove_worksheet(data_sheet)
   }
 
   # Ajouter les nouvelles données dans une feuille "data"
-  wb$add_worksheet("data")
-  wb$add_data_table(sheet = "data", x = combined_data)
-  wb$set_active_sheet("data")
+  wb$add_worksheet(data_sheet)
+  wb$add_data_table(sheet = data_sheet, x = combined_data)
+  wb$set_active_sheet(data_sheet)
 
   # Sauvegarder le fichier copié avec les nouvelles données
   wb$save(new_file)
@@ -121,34 +122,36 @@ prepare_excel_model <- function(self, directory = NULL, filename = NULL) {
 load_metadata_sheets <- function(self) {
   wb_trial <- openxlsx2::wb_load(self$excel_data_trial)
 
-  # Read and store 'placette' sheet
-  if ("placette" %in% wb_trial$sheet_names) {
-    placette_data <- openxlsx2::wb_read(wb_trial, sheet = "placette")
+  # Read and store plot description sheet ('placette' by default)
+  plot_sheet <- sheet_name("plot")
+  if (plot_sheet %in% wb_trial$sheet_names) {
+    placette_data <- openxlsx2::wb_read(wb_trial, sheet = plot_sheet)
     placette_data <- placette_data[rowSums(is.na(placette_data) | placette_data == "") != ncol(placette_data), ]
 
     if (nrow(placette_data) > 0) {
       self$add_metadata("plot_desc", placette_data)
-      message("✅ Sheet 'placette' loaded into metadata$placette.")
+      message("✅ Sheet '", plot_sheet, "' loaded into metadata$plot_desc.")
     } else {
-      message("⚠️ Sheet 'placette' is empty.")
+      message("⚠️ Sheet '", plot_sheet, "' is empty.")
     }
   } else {
-    message("ℹ️ Sheet 'placette' not found.")
+    message("ℹ️ Sheet '", plot_sheet, "' not found.")
   }
 
-  # Read and store 'modalite' sheet
-  if ("modalite" %in% wb_trial$sheet_names) {
-    modalite_data <- openxlsx2::wb_read(wb_trial, sheet = "modalite")
+  # Read and store modality description sheet ('modalite' by default)
+  moda_sheet <- sheet_name("moda")
+  if (moda_sheet %in% wb_trial$sheet_names) {
+    modalite_data <- openxlsx2::wb_read(wb_trial, sheet = moda_sheet)
     modalite_data <- modalite_data[rowSums(is.na(modalite_data) | modalite_data == "") != ncol(modalite_data), ]
 
     if (nrow(modalite_data) > 0) {
       self$add_metadata("moda_desc", modalite_data)
-      message("✅ Sheet 'modalite' loaded into metadata$modalite.")
+      message("✅ Sheet '", moda_sheet, "' loaded into metadata$moda_desc.")
     } else {
-      message("⚠️ Sheet 'modalite' is empty.")
+      message("⚠️ Sheet '", moda_sheet, "' is empty.")
     }
   } else {
-    message("ℹ️ Sheet 'modalite' not found.")
+    message("ℹ️ Sheet '", moda_sheet, "' not found.")
   }
 }
 
@@ -366,24 +369,25 @@ write_log <- function(self) {
 
   wb <- openxlsx2::wb_load(filepath)
 
-  if ("log" %in% wb$sheet_names) {
-    message("📑 Sheet 'log' already exists → appending new entries.")
+  log_sheet <- sheet_name("log")
+  if (log_sheet %in% wb$sheet_names) {
+    message("📑 Sheet '", log_sheet, "' already exists → appending new entries.")
 
-    old_log <- openxlsx2::wb_to_df(wb, sheet = "log")
+    old_log <- openxlsx2::wb_to_df(wb, sheet = log_sheet)
     updated_log <- dplyr::bind_rows(old_log, self$traceability)
 
-    wb$remove_worksheet(sheet = "log")
-    wb$add_worksheet(sheet = "log")
-    wb$add_data(sheet = "log", x = updated_log, withFilter = FALSE)
+    wb$remove_worksheet(sheet = log_sheet)
+    wb$add_worksheet(sheet = log_sheet)
+    wb$add_data(sheet = log_sheet, x = updated_log, withFilter = FALSE)
 
   } else {
-    message("🆕 Creating new sheet 'log'.")
-    wb$add_worksheet(sheet = "log")
-    wb$add_data(sheet = "log", x = self$traceability, withFilter = FALSE)
+    message("🆕 Creating new sheet '", log_sheet, "'.")
+    wb$add_worksheet(sheet = log_sheet)
+    wb$add_data(sheet = log_sheet, x = self$traceability, withFilter = FALSE)
   }
 
   wb$save(file = filepath)
-  message("✅ Log written to 'log' sheet in ", basename(filepath))
+  message("✅ Log written to '", log_sheet, "' sheet in ", basename(filepath))
 }
 
 

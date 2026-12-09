@@ -105,8 +105,9 @@ combine_and_reorder_obs <- function(obs_data) {
 #'
 #' @export
 merge_with_existing_data <- function(wb, combined) {
-  if ("data" %in% openxlsx2::wb_get_sheet_names(wb)) {
-    old_data <- openxlsx2::wb_read(wb, sheet = "data")
+  data_sheet <- sheet_name("data")
+  if (data_sheet %in% openxlsx2::wb_get_sheet_names(wb)) {
+    old_data <- openxlsx2::wb_read(wb, sheet = data_sheet)
 
     # Harmonize sensitive columns as character
     columns_to_character <- c("observation_date", "bbch_stage", "plot_id")
@@ -136,7 +137,7 @@ merge_with_existing_data <- function(wb, combined) {
     combined <- dplyr::bind_rows(old_data, combined)
 
     # Remove the old sheet
-    openxlsx2::wb_remove_worksheet(wb,"data")
+    openxlsx2::wb_remove_worksheet(wb, data_sheet)
   }
 
   return(combined)

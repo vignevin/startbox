@@ -112,7 +112,7 @@ standardise_data <- function(input_data, lookup_table = c("Mildiou_Feuille" = "P
     if (ext == "csv") {
       df <- utils::read.csv2(file = input_data, fileEncoding = "latin1")
     } else if (ext == "xlsx") {
-      df <- readxl::read_excel(input_data, sheet = "data")
+      df <- readxl::read_excel(input_data, sheet = sheet_name("data"))
     }
   } else {
     stop("❌ Format non supporté. Utilisez un fichier .csv ou .xlsx.")
